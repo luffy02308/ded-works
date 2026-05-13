@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DED Monitor — Plateforme Clinique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+
+:root{
+  --bg:#f0f6ff;
+  --bg2:#e4effe;
+  --bg3:#d4e5fd;
+  --surface:#ffffff;
+  --surface2:#f7f9ff;
+  --sidebar:#0d1e3d;
+  --sidebar2:#162748;
+  --sidebar3:#1e3460;
+  --border:rgba(30,90,180,0.12);
+  --border2:rgba(30,90,180,0.22);
+  --text:#0a1930;
+  --text2:#3a5a8a;
+  --text3:#6a8cb0;
+  --accent:#1d6efd;
+  --accent2:#00bcd4;
+  --accent3:#e8365d;
+  --warn:#f59e0b;
+  --ok:#10b981;
+  --danger:#dc2626;
+  --r:14px;
+  --r2:10px;
+  --r3:7px;
+  --shadow:0 4px 24px rgba(10,30,80,0.12);
+  --shadow2:0 12px 48px rgba(10,30,80,0.18);
+  --sidebar-w:260px;
+  --topbar-h:64px;
+}
+.dark{
+  --bg:#080f1e;
+  --bg2:#0d1730;
+  --bg3:#121f3a;
+  --surface:#162040;
+  --surface2:#1a2848;
+  --sidebar:#050c1a;
+  --sidebar2:#0a1428;
+  --sidebar3:#0f1e38;
+  --border:rgba(80,140,255,0.1);
+  --border2:rgba(80,140,255,0.18);
+  --text:#e8f0ff;
+  --text2:#7aa0d0;
+  --text3:#4a6a96;
+  --accent:#4d8fff;
+  --accent2:#00e5ff;
+  --accent3:#ff4d72;
+  --warn:#fbbf24;
+  --ok:#34d399;
+  --danger:#f87171;
+}
+
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);transition:background 0.3s,color 0.3s;overflow:hidden;}
+
+/* ══ LAYOUT ══ */
+#app{position:relative;height:100vh;width:100vw;overflow:hidden;}
+.screen{display:none;opacity:0;width:100%;height:100%;position:absolute;top:0;left:0;transition:opacity 0.3s ease-in-out;}
+.screen.active{display:flex;flex-direction:column;opacity:1;z-index:1;}
+#splash.active{display:flex;}
+/* ══ SPLASH ══ */
+#splash{background:linear-gradient(135deg,#050c1a 0%,#0d1e3d 50%,#0a2860 100%);flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+#splash::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 40% at 50% 50%,rgba(29,110,253,0.15) 0%,transparent 70%);}
+#splash::after{content:'';position:absolute;width:600px;height:600px;border-radius:50%;border:1px solid rgba(29,110,253,0.08);top:50%;left:50%;transform:translate(-50%,-50%);}
+.splash-rings{position:absolute;width:100%;height:100%;top:0;left:0;pointer-events:none;}
+.splash-ring{position:absolute;border-radius:50%;border:1px solid rgba(29,110,253,0.06);top:50%;left:50%;transform:translate(-50%,-50%);}
+.splash-logo{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:0;}
+.splash-eye-wrap{width:100px;height:100px;background:linear-gradient(135deg,#1a2d5a,#0e2048);border:1px solid rgba(77,143,255,0.3);border-radius:28px;display:flex;align-items:center;justify-content:center;margin-bottom:32px;box-shadow:0 0 80px rgba(29,110,253,0.25),inset 0 1px 0 rgba(255,255,255,0.05);}
+.splash-title{font-family:'Syne',sans-serif;font-size:72px;font-weight:800;letter-spacing:-4px;background:linear-gradient(135deg,#fff 0%,#7ab4ff 50%,#00e5ff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+.splash-sub{font-size:12px;color:rgba(170,200,255,0.5);letter-spacing:4px;text-transform:uppercase;margin-top:10px;font-weight:400;}
+.splash-divider{width:1px;height:60px;background:linear-gradient(to bottom,transparent,rgba(77,143,255,0.3),transparent);margin:40px 0;}
+.splash-roles{display:flex;gap:20px;position:relative;z-index:2;}
+.role-card{background:rgba(255,255,255,0.04);border:1px solid rgba(77,143,255,0.2);border-radius:20px;padding:28px 32px;cursor:pointer;transition:all 0.3s;display:flex;flex-direction:column;align-items:center;gap:16px;min-width:220px;backdrop-filter:blur(10px);}
+.role-card:hover{border-color:rgba(77,143,255,0.5);background:rgba(77,143,255,0.08);transform:translateY(-4px);box-shadow:0 20px 60px rgba(29,110,253,0.15);}
+.role-icon-wrap{width:60px;height:60px;border-radius:16px;display:flex;align-items:center;justify-content:center;}
+.role-patient-ic{background:rgba(16,185,129,0.15);}
+.role-doctor-ic{background:rgba(29,110,253,0.15);}
+.role-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:#fff;}
+.role-sub{font-size:12px;color:rgba(170,200,255,0.5);text-align:center;}
+.splash-footer{position:absolute;bottom:24px;font-size:11px;color:rgba(100,140,200,0.4);letter-spacing:1px;z-index:2;}
+
+/* ══ LOGIN ══ */
+#login-screen{background:linear-gradient(135deg,#050c1a 0%,#0d1e3d 100%);align-items:center;justify-content:center;}
+.login-panel{background:rgba(255,255,255,0.03);border:1px solid rgba(77,143,255,0.15);border-radius:24px;padding:48px;width:460px;backdrop-filter:blur(20px);box-shadow:0 40px 80px rgba(0,0,0,0.4);}
+.login-back{display:flex;align-items:center;gap:8px;color:rgba(120,160,220,0.6);font-size:13px;cursor:pointer;margin-bottom:32px;transition:color 0.2s;border:none;background:none;font-family:'DM Sans',sans-serif;}
+.login-back:hover{color:rgba(120,160,220,1);}
+.login-title{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;color:#fff;margin-bottom:6px;}
+.login-sub{font-size:13px;color:rgba(120,160,220,0.6);margin-bottom:32px;}
+.form-group{display:flex;flex-direction:column;gap:8px;margin-bottom:18px;}
+.form-group label{font-size:11px;font-weight:600;color:rgba(120,160,220,0.7);text-transform:uppercase;letter-spacing:0.8px;}
+.form-group input,.form-group select,.form-group textarea{background:rgba(255,255,255,0.05);border:1px solid rgba(77,143,255,0.2);border-radius:10px;padding:13px 16px;color:#fff;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s;}
+.form-group input:focus,.form-group select:focus{border-color:rgba(77,143,255,0.6);background:rgba(77,143,255,0.08);}
+.form-group input::placeholder,.form-group textarea::placeholder{color:rgba(100,140,200,0.4);}
+.form-group select{cursor:pointer;}
+.form-group select option{background:#0d1e3d;color:#fff;}
+.form-group textarea{resize:none;min-height:80px;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#4d8fff);border:none;border-radius:10px;padding:14px 20px;color:#fff;font-size:15px;font-weight:700;cursor:pointer;width:100%;font-family:'DM Sans',sans-serif;transition:opacity 0.2s,transform 0.1s;letter-spacing:0.3px;}
+.btn-primary:hover{opacity:0.9;}
+.btn-primary:active{transform:scale(0.99);}
+.btn-outline{background:none;border:1px solid rgba(77,143,255,0.3);border-radius:10px;padding:12px 20px;color:rgba(150,180,255,0.8);font-size:14px;font-weight:600;cursor:pointer;width:100%;font-family:'DM Sans',sans-serif;transition:all 0.2s;margin-top:10px;}
+.btn-outline:hover{border-color:rgba(77,143,255,0.6);background:rgba(77,143,255,0.05);}
+.btn-danger{background:rgba(220,38,38,0.1);border:1px solid rgba(220,38,38,0.3);border-radius:10px;padding:12px 20px;color:var(--danger);font-size:14px;font-weight:700;cursor:pointer;width:100%;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+.btn-danger:hover{background:rgba(220,38,38,0.2);}
+#loginError{display:none;color:var(--danger);font-size:12px;text-align:center;margin-top:10px;background:rgba(220,38,38,0.08);padding:10px;border-radius:8px;}
+
+/* ══ APP LAYOUT (patient + doctor) ══ */
+#patient-app,#doctor-app{flex-direction:column;overflow:hidden;}
+
+/* ══ TOPBAR ══ */
+.topbar{height:var(--topbar-h);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;gap:16px;flex-shrink:0;position:relative;z-index:50;}
+.topbar-logo{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-1px;}
+.topbar-sep{width:1px;height:24px;background:var(--border2);margin:0 8px;}
+.topbar-section{font-size:13px;color:var(--text3);font-weight:500;}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.live-badge{display:flex;align-items:center;gap:7px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);border-radius:20px;padding:5px 12px;font-size:12px;color:var(--ok);font-weight:600;}
+.live-dot{width:7px;height:7px;background:var(--ok);border-radius:50%;animation:blink-anim 1.4s ease-in-out infinite;}
+@keyframes blink-anim{0%,100%{opacity:1;}50%{opacity:0.3;}}
+.topbar-time{font-family:'DM Mono',monospace;font-size:13px;color:var(--text3);}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;cursor:pointer;flex-shrink:0;}
+.btn-icon{background:var(--bg2);border:1px solid var(--border);border-radius:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;}
+.btn-icon:hover{background:var(--bg3);}
+
+/* ══ BODY WRAPPER ══ */
+.app-body{flex:1;display:flex;overflow:hidden;}
+
+/* ══ SIDEBAR ══ */
+.sidebar{width:var(--sidebar-w);background:var(--sidebar);border-right:1px solid rgba(255,255,255,0.05);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden;}
+.sidebar-user{padding:20px;border-bottom:1px solid rgba(255,255,255,0.05);}
+.sidebar-avatar{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,rgba(77,143,255,0.3),rgba(0,229,255,0.3));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff;margin-bottom:10px;}
+.sidebar-name{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:#fff;line-height:1;}
+.sidebar-role{font-size:11px;color:rgba(120,160,220,0.5);margin-top:4px;text-transform:uppercase;letter-spacing:0.8px;}
+.sidebar-nav{flex:1;padding:12px 10px;overflow-y:auto;}
+.nav-section-label{font-size:10px;font-weight:600;color:rgba(100,140,200,0.4);text-transform:uppercase;letter-spacing:1px;padding:6px 10px 4px;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;cursor:pointer;transition:all 0.2s;margin-bottom:2px;border:none;background:none;width:100%;text-align:left;font-family:'DM Sans',sans-serif;}
+.nav-item span{font-size:13px;font-weight:500;color:rgba(150,180,230,0.6);}
+.nav-item svg *{stroke:rgba(150,180,230,0.4);}
+.nav-item:hover{background:rgba(77,143,255,0.08);}
+.nav-item:hover span{color:rgba(150,180,230,0.9);}
+.nav-item.active{background:rgba(77,143,255,0.15);border:1px solid rgba(77,143,255,0.2);}
+.nav-item.active span{color:#fff;font-weight:600;}
+.nav-item.active svg *{stroke:#4d8fff;}
+.nav-badge{margin-left:auto;background:var(--danger);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:10px;}
+.sidebar-bottom{padding:14px;border-top:1px solid rgba(255,255,255,0.05);}
+.sidebar-logout{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;transition:all 0.2s;border:none;background:none;width:100%;font-family:'DM Sans',sans-serif;}
+.sidebar-logout span{font-size:13px;color:rgba(150,180,230,0.5);}
+.sidebar-logout:hover{background:rgba(220,38,38,0.08);}
+.sidebar-logout:hover span{color:var(--danger);}
+
+/* ══ MAIN CONTENT ══ */
+.main-content{flex:1;overflow-y:auto;background:var(--bg);}
+.main-content::-webkit-scrollbar{width:5px;}
+.main-content::-webkit-scrollbar-track{background:transparent;}
+.main-content::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+.tab-panel{display:none;padding:28px;}
+.tab-panel.active{display:block;}
+
+/* ══ PAGE HEADER ══ */
+.page-header{margin-bottom:24px;}
+.page-title{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;letter-spacing:-0.5px;line-height:1;}
+.page-sub{font-size:13px;color:var(--text3);margin-top:4px;}
+
+/* ══ GRID LAYOUTS ══ */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+.grid-4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;}
+.grid-aside{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start;}
+
+/* ══ CARDS ══ */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px;margin-bottom:16px;}
+.card:last-child{margin-bottom:0;}
+.card-sm{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:16px;}
+.card-title{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;}
+.card-label{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:6px;}
+
+/* ══ KPI TILES ══ */
+.kpi-tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;}
+.kpi-tile .k-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px;}
+.kpi-tile .k-val{font-family:'DM Mono',monospace;font-size:32px;font-weight:500;line-height:1;}
+.kpi-tile .k-sub{font-size:11px;color:var(--text3);margin-top:6px;}
+.kpi-tile .k-chip{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:600;margin-top:8px;}
+.chip-ok{background:rgba(16,185,129,0.12);color:var(--ok);}
+.chip-warn{background:rgba(245,158,11,0.12);color:var(--warn);}
+.chip-danger{background:rgba(220,38,38,0.12);color:var(--danger);}
+
+/* ══ STATUS RING ══ */
+.ring-wrap{display:flex;flex-direction:column;align-items:center;padding:16px 0 8px;}
+.ring-container{position:relative;width:160px;height:160px;}
+.ring-svg{transform:rotate(-90deg);}
+.ring-bg{fill:none;stroke:var(--bg3);stroke-width:12;}
+.ring-fill{fill:none;stroke-width:12;stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1),stroke 0.5s;}
+.ring-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+.ring-val{font-family:'DM Mono',monospace;font-size:32px;font-weight:500;line-height:1;}
+.ring-label{font-size:10px;color:var(--text2);margin-top:3px;font-weight:500;}
+.ring-status{font-size:12px;font-weight:600;margin-top:6px;}
+
+/* ══ AI BANNER ══ */
+.ai-banner{border-radius:var(--r);padding:18px 22px;margin-bottom:16px;display:flex;align-items:center;gap:18px;}
+.ai-banner.normal{background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.2);}
+.ai-banner.dry{background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.2);}
+.ai-banner.severe{background:rgba(220,38,38,0.07);border:1px solid rgba(220,38,38,0.2);}
+.ai-icon{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ai-banner.normal .ai-icon{background:rgba(16,185,129,0.15);}
+.ai-banner.dry .ai-icon{background:rgba(245,158,11,0.15);}
+.ai-banner.severe .ai-icon{background:rgba(220,38,38,0.15);}
+.ai-text .ai-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;}
+.ai-text .ai-sub{font-size:12px;color:var(--text2);margin-top:3px;}
+.ai-banner.normal .ai-title{color:var(--ok);}
+.ai-banner.dry .ai-title{color:var(--warn);}
+.ai-banner.severe .ai-title{color:var(--danger);}
+
+/* ══ SENSOR GRID ══ */
+.sensor-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.sensor-tile{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:16px;}
+.s-label{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;}
+.s-name{font-size:11px;color:var(--text2);margin-top:2px;}
+.s-val{font-family:'DM Mono',monospace;font-size:24px;font-weight:500;line-height:1;margin:8px 0 4px;}
+.s-unit{font-size:12px;font-weight:400;color:var(--text3);}
+.s-chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600;}
+
+/* ══ BLINK METER ══ */
+.blink-meter{margin-top:16px;}
+.blink-bar-wrap{height:6px;background:var(--bg3);border-radius:4px;overflow:hidden;margin:8px 0 4px;}
+.blink-bar{height:100%;border-radius:4px;transition:width 1s ease;}
+.blink-nums{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);}
+
+/* ══ MOTOR CARD ══ */
+.motor-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.motor-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;}
+.toggle-wrap{position:relative;width:52px;height:26px;cursor:pointer;}
+.toggle-wrap input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;inset:0;background:var(--bg3);border-radius:26px;transition:0.3s;}
+.toggle-slider::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:0.3s;}
+.toggle-wrap input:checked+.toggle-slider{background:var(--accent2);}
+.toggle-wrap input:checked+.toggle-slider::after{transform:translateX(26px);}
+.intensity-row{display:flex;align-items:center;gap:12px;margin-top:10px;}
+.intensity-row label{font-size:12px;color:var(--text2);width:60px;flex-shrink:0;}
+.intensity-row input[type=range]{flex:1;accent-color:var(--accent);}
+.session-btns{display:flex;gap:8px;margin-top:14px;}
+.sess-btn{flex:1;padding:10px;border-radius:8px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+.sess-btn:hover,.sess-btn.active-session{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* ══ PATIENT LIST ══ */
+.patient-item{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all 0.15s;border-radius:var(--r2);margin:0 -8px;padding-left:8px;padding-right:8px;}
+.patient-item:last-child{border-bottom:none;}
+.patient-item:hover{background:var(--bg2);}
+.patient-avatar{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;}
+.av-red{background:rgba(220,38,38,0.12);color:var(--danger);}
+.av-yellow{background:rgba(245,158,11,0.12);color:var(--warn);}
+.av-green{background:rgba(16,185,129,0.12);color:var(--ok);}
+.p-name{font-size:14px;font-weight:600;}
+.p-meta{font-size:11px;color:var(--text2);margin-top:2px;}
+.p-badge{padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;}
+.badge-severe{background:rgba(220,38,38,0.1);color:var(--danger);}
+.badge-dry{background:rgba(245,158,11,0.1);color:var(--warn);}
+.badge-normal{background:rgba(16,185,129,0.1);color:var(--ok);}
+
+/* ══ ALERT ITEMS ══ */
+.alert-item{display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--border);}
+.alert-item:last-child{border-bottom:none;}
+.alert-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.alert-dot.red{background:var(--danger);box-shadow:0 0 8px var(--danger);}
+.alert-dot.yellow{background:var(--warn);}
+.alert-dot.green{background:var(--ok);}
+.a-title{font-size:13px;font-weight:600;}
+.a-sub{font-size:11px;color:var(--text2);margin-top:3px;line-height:1.5;}
+.alert-time{font-size:10px;color:var(--text3);margin-top:5px;}
+
+/* ══ STAT ROW ══ */
+.stat-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:16px;text-align:center;}
+.st-val{font-family:'DM Mono',monospace;font-size:24px;font-weight:500;}
+.st-lbl{font-size:10px;color:var(--text2);margin-top:4px;font-weight:500;}
+
+/* ══ MODAL ══ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:opacity 0.3s;}
+.modal-overlay.visible{opacity:1;pointer-events:all;}
+.modal-box{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:28px;width:520px;max-height:80vh;overflow-y:auto;transform:scale(0.95) translateY(10px);transition:transform 0.3s;}
+.modal-overlay.visible .modal-box{transform:scale(1) translateY(0);}
+.modal-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:20px;}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:var(--text3);line-height:1;}
+
+/* ══ TOAST ══ */
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--text);color:var(--surface);padding:10px 22px;border-radius:20px;font-size:13px;font-weight:600;opacity:0;transition:all 0.3s;z-index:999;white-space:nowrap;pointer-events:none;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ══ PROFILE ══ */
+.profile-header-bar{display:flex;align-items:center;gap:20px;padding:24px;background:linear-gradient(135deg,var(--sidebar),var(--sidebar2));border-radius:var(--r);margin-bottom:20px;}
+.profile-avatar-lg{width:68px;height:68px;border-radius:20px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#fff;}
+.profile-name-lg{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;}
+.profile-role-tag{font-size:11px;color:rgba(150,180,255,0.6);text-transform:uppercase;letter-spacing:1px;margin-top:4px;}
+
+/* ══ SETTINGS LIST ══ */
+.settings-list{display:flex;flex-direction:column;gap:1px;}
+.settings-item{display:flex;align-items:center;justify-content:space-between;padding:15px 18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);cursor:pointer;transition:background 0.2s;margin-bottom:4px;}
+.settings-item:hover{background:var(--bg2);}
+.si-left{display:flex;align-items:center;gap:14px;}
+.si-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;}
+.s-main{font-size:14px;font-weight:500;}
+.s-desc{font-size:11px;color:var(--text3);margin-top:2px;}
+
+/* ══ JSON BOX ══ */
+.json-box{background:var(--bg);border:1px solid var(--border2);border-radius:var(--r2);padding:16px;font-family:'DM Mono',monospace;font-size:11px;color:var(--text2);line-height:1.7;overflow-x:auto;white-space:pre;max-height:200px;overflow-y:auto;}
+
+/* ══ REPORT CARD ══ */
+.report-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:20px;display:flex;flex-direction:column;gap:8px;}
+.report-icon{font-size:28px;}
+.report-card h4{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;}
+.report-card p{font-size:12px;color:var(--text2);line-height:1.5;}
+
+/* ══ HIST TABLE ══ */
+.hist-table{width:100%;border-collapse:collapse;font-size:12px;}
+.hist-table th{padding:10px 12px;text-align:left;color:var(--text3);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:0.6px;border-bottom:1px solid var(--border);}
+.hist-table td{padding:11px 12px;border-bottom:1px solid var(--border);color:var(--text2);font-family:'DM Mono',monospace;font-size:11px;}
+.hist-table tr:last-child td{border-bottom:none;}
+.hist-table tr:hover td{background:var(--bg2);}
+
+/* ══ REC CARD ══ */
+.rec-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:16px;margin-bottom:10px;}
+.rec-tag{font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:6px;}
+.rec-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:4px;}
+.rec-desc{font-size:12px;color:var(--text2);line-height:1.5;}
+.rec-source{font-size:10px;color:var(--accent2);margin-top:6px;font-weight:600;}
+
+/* ══ MSG CARD ══ */
+.msg-card{background:rgba(77,143,255,0.06);border:1px solid rgba(77,143,255,0.15);border-radius:var(--r2);padding:16px;margin-bottom:10px;}
+.msg-from{font-size:11px;font-weight:700;color:var(--accent);margin-bottom:6px;}
+.msg-body{font-size:13px;color:var(--text2);line-height:1.5;}
+.msg-time{font-size:10px;color:var(--text3);margin-top:6px;}
+
+/* ══ SCAN ══ */
+.scan-wrap{position:relative;width:100px;height:100px;margin:0 auto 20px;}
+.scan-eye{width:100px;height:100px;border-radius:50%;background:var(--bg2);border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;}
+.scan-line{position:absolute;left:8%;right:8%;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);top:50%;animation:scan-move 1.5s ease-in-out infinite;}
+@keyframes scan-move{0%,100%{top:20%;}50%{top:80%;}}
+
+/* ══ BTN SM ══ */
+.btn-sm{padding:8px 14px;border-radius:8px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;white-space:nowrap;}
+.btn-sm:hover{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+/* ══ EMPTY STATE ══ */
+.empty-state{text-align:center;padding:48px 20px;color:var(--text3);}
+.empty-icon{font-size:40px;margin-bottom:12px;}
+.empty-title{font-size:14px;font-weight:600;color:var(--text2);margin-bottom:6px;}
+.empty-sub{font-size:12px;}
+
+/* ══ DETAIL KPI GRID ══ */
+.dkpi{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:14px;}
+.dkpi-label{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.6px;}
+.dkpi-val{font-family:'DM Mono',monospace;font-size:22px;font-weight:500;margin:6px 0 2px;}
+.dkpi-sub{font-size:10px;color:var(--text2);}
+
+/* ══ EDIT FIELD ROW ══ */
+.edit-field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+/* ══ ANIM ══ */
+@keyframes fadeSlideUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+.anim-in{animation:fadeSlideUp 0.35s ease both;}
+
+/* ══ SCROLLBAR SIDEBAR ══ */
+.sidebar-nav::-webkit-scrollbar{width:3px;}
+.sidebar-nav::-webkit-scrollbar-track{background:transparent;}
+.sidebar-nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:4px;}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:900px){
+  .grid-aside{grid-template-columns:1fr;}
+  .grid-3{grid-template-columns:1fr 1fr;}
+  .grid-4{grid-template-columns:1fr 1fr;}
+  .splash-roles{flex-direction:column;align-items:center;}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.15.0/dist/tf.min.js"></script>
+</head>
+<body>
+<div id="app">
+
+<!-- ══ TOAST ══ -->
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════
+     SCREEN 0 — SPLASH
+══════════════════════════════════ -->
+<div id="splash" class="screen active">
+  <div class="splash-rings">
+    <div class="splash-ring" style="width:300px;height:300px;"></div>
+    <div class="splash-ring" style="width:500px;height:500px;"></div>
+    <div class="splash-ring" style="width:700px;height:700px;"></div>
+    <div class="splash-ring" style="width:900px;height:900px;"></div>
+  </div>
+  <div class="splash-logo">
+    <div class="splash-eye-wrap">
+      <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+        <ellipse cx="26" cy="26" rx="22" ry="14" stroke="url(#eg)" stroke-width="2"/>
+        <circle cx="26" cy="26" r="8" fill="url(#eg)" opacity="0.8"/>
+        <circle cx="26" cy="26" r="3.5" fill="#050c1a"/>
+        <defs><linearGradient id="eg" x1="0" y1="0" x2="52" y2="52" gradientUnits="userSpaceOnUse"><stop stop-color="#4d8fff"/><stop offset="1" stop-color="#00e5ff"/></linearGradient></defs>
+      </svg>
+    </div>
+    <div class="splash-title">DED</div>
+    <div class="splash-sub">Dry Eye Disease Monitor</div>
+  </div>
+  <div class="splash-divider"></div>
+  <div class="splash-roles">
+    <div class="role-card" id="roleCardPatient" onclick="selectRole('patient')">
+      <div class="role-icon-wrap role-patient-ic">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <div class="role-title">Patient</div>
+      <div class="role-sub">Surveiller ma santé oculaire en temps réel</div>
+    </div>
+    <div class="role-card" id="roleCardDoctor" onclick="selectRole('doctor')">
+      <div class="role-icon-wrap role-doctor-ic">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4d8fff" stroke-width="2" stroke-linecap="round"><path d="M12 2a5 5 0 1 0 0 10A5 5 0 0 0 12 2zm0 10c-5 0-9 2.5-9 5v1h18v-1c0-2.5-4-5-9-5z"/><path d="M16 14v4M14 16h4"/></svg>
+      </div>
+      <div class="role-title">Médecin</div>
+      <div class="role-sub">Gérer et surveiller vos patients DED</div>
+    </div>
+  </div>
+  <div class="splash-footer">PFE · Génie Biomédical · Systèmes Embarqués · 2025–2026</div>
+</div>
+
+<!-- ══════════════════════════════════
+     SCREEN 1 — LOGIN
+══════════════════════════════════ -->
+<div id="login-screen" class="screen">
+  <div class="login-panel">
+    <button class="login-back" id="loginBackBtn" onclick="goToSplash()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      Retour
+    </button>
+    <div class="login-title" id="loginTitle">Connexion Patient</div>
+    <div class="login-sub" id="loginSubtitle">Accédez à votre tableau de bord de santé oculaire</div>
+    <div class="form-group">
+      <label>Nom complet</label>
+      <input type="text" id="loginName" placeholder="Ex: Ahmed Trabelsi"/>
+    </div>
+    <div class="form-group">
+      <label id="loginIdLabel">Code Patient / Email</label>
+      <input type="text" id="loginId" placeholder="P001 ou email@gmail.com"/>
+    </div>
+    <div class="form-group" id="loginPasswordGroup">
+      <label>Mot de passe</label>
+      <input type="password" id="loginPass" placeholder="Entrez votre mot de passe"/>
+    </div>
+    <div class="form-group" id="loginSpecialtyGroup" style="display:none;">
+      <label>Spécialité</label>
+      <select id="loginSpecialty">
+        <option>Ophtalmologue</option>
+        <option>Médecin généraliste</option>
+        <option>Optométriste</option>
+      </select>
+    </div>
+    <button class="btn-primary" id="loginBtn" onclick="doLogin()">Se connecter →</button>
+    <div id="loginError"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SCREEN 2 — PATIENT APP
+══════════════════════════════════ -->
+<div id="patient-app" class="screen">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-logo">DED</div>
+    <div class="topbar-sep"></div>
+    <div class="topbar-section">Espace Patient</div>
+    <div class="topbar-right">
+      <div class="live-badge" id="pLiveBadge"><div class="live-dot"></div><span id="pLiveBadgeText">Connexion…</span></div>
+      <div class="topbar-time" id="pTime">00:00</div>
+      <div class="btn-icon" id="pThemeToggle" title="Thème" onclick="toggleTheme()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </div>
+      <div class="avatar" id="patientAvatar" onclick="pShowTab('profile', null)">AT</div>
+    </div>
+  </div>
+  <div class="app-body">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="pSideAvatar">AT</div>
+        <div class="sidebar-name" id="patientName">—</div>
+        <div class="sidebar-role">Patient · DED Monitor</div>
+      </div>
+      <div class="sidebar-nav">
+        <div class="nav-section-label">Navigation</div>
+        <button class="nav-item active" id="pnav-home" onclick="pShowTab('home', this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <span>Tableau de bord</span>
+        </button>
+        <button class="nav-item" id="pnav-alerts" onclick="pShowTab('alerts', this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span>Alertes & Conseils</span>
+          <span class="nav-badge" id="pAlertBadge" style="display:none;">0</span>
+        </button>
+        <button class="nav-item" id="pnav-history" onclick="pShowTab('history', this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          <span>Historique</span>
+        </button>
+        <button class="nav-item" id="pnav-scan" onclick="pShowTab('scan', this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/></svg>
+          <span>Scan Oculaire</span>
+        </button>
+        <button class="nav-item" id="pnav-profile" onclick="pShowTab('profile', this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Mon Profil</span>
+        </button>
+      </div>
+      <div class="sidebar-bottom">
+        <button class="sidebar-logout" id="pSidebarLogoutBtn" onclick="doLogout()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(150,180,230,0.5)" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Déconnexion</span>
+        </button>
+      </div>
+    </div>
+    <!-- MAIN -->
+    <div class="main-content">
+
+      <!-- HOME TAB -->
+      <div id="ptab-home" class="tab-panel active anim-in">
+        <div class="page-header">
+          <div class="page-title">Bonjour, <span id="patientGreetName" style="color:var(--accent2);">—</span></div>
+          <div class="page-sub">Suivi temps réel · Synchro: <span id="lastSync">maintenant</span></div>
+        </div>
+        <div class="ai-banner severe" id="aiBanner" style="display:none;">
+          <div class="ai-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg></div>
+          <div class="ai-text">
+            <div class="ai-title" id="aiTitle">Analyse en attente</div>
+            <div class="ai-sub" id="aiSub">En attente de données capteurs…</div>
+          </div>
+        </div>
+        <div class="grid-aside">
+          <div>
+            <!-- SENSOR GRID -->
+            <div class="card">
+              <div class="card-title">Lectures Capteurs</div>
+              <div class="sensor-grid">
+                <div class="sensor-tile">
+                  <div class="s-label">DHT22</div>
+                  <div class="s-name">Temp. ambiante</div>
+                  <div class="s-val" id="sv-temp">--<span class="s-unit"> °C</span></div>
+                  <div class="s-chip chip-ok" id="sc-temp">Normal</div>
+                </div>
+                <div class="sensor-tile">
+                  <div class="s-label">DHT22</div>
+                  <div class="s-name">Humidité</div>
+                  <div class="s-val" id="sv-hum">--<span class="s-unit"> %</span></div>
+                  <div class="s-chip chip-warn" id="sc-hum">—</div>
+                </div>
+                <div class="sensor-tile">
+                  <div class="s-label">BH1750</div>
+                  <div class="s-name">Luminosité</div>
+                  <div class="s-val" id="sv-lux">--<span class="s-unit"> lux</span></div>
+                  <div class="s-chip chip-warn" id="sc-lux">—</div>
+                </div>
+                <div class="sensor-tile">
+                  <div class="s-label">MLX90614</div>
+                  <div class="s-name">Temp. oculaire</div>
+                  <div class="s-val" id="sv-eye">--<span class="s-unit"> °C</span></div>
+                  <div class="s-chip chip-ok" id="sc-eye">—</div>
+                </div>
+                <div class="sensor-tile">
+                  <div class="s-label">Vision</div>
+                  <div class="s-name">Fréquence clignement</div>
+                  <div class="s-val" id="sv-blink">--<span class="s-unit"> /min</span></div>
+                  <div class="s-chip chip-ok" id="sc-blink">—</div>
+                </div>
+                <div class="sensor-tile">
+                  <div class="s-label">Vision</div>
+                  <div class="s-name">État œil</div>
+                  <div class="s-val" id="sv-eye-state">--</div>
+                  <div class="s-chip chip-ok" id="sc-eye-state">—</div>
+                </div>
+              </div>
+            </div>
+            <!-- THERAPY -->
+            <div class="card">
+              <div class="card-title">Thérapie Glande Lacrymale</div>
+              <div class="motor-header">
+                <div>
+                  <div class="motor-title">Micro-vibrateur</div>
+                  <div style="font-size:11px;color:var(--text2);margin-top:3px;">Stimulation glande meibomienne</div>
+                </div>
+                <label class="toggle-wrap">
+                  <input type="checkbox" id="motorToggle" onchange="toggleMotor(this.checked)"/>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="intensity-row">
+                <label>Intensité</label>
+                <input type="range" min="1" max="5" value="2" id="motorIntensity" oninput="document.getElementById('intVal').textContent = this.value"/>
+                <span id="intVal">2</span>
+              </div>
+              <div class="session-btns">
+                <button class="sess-btn" id="sessBtn3" onclick="startSession(3)">3 min</button>
+                <button class="sess-btn" id="sessBtn5" onclick="startSession(5)">5 min</button>
+                <button class="sess-btn" id="sessBtn10" onclick="startSession(10)">10 min</button>
+                <button class="sess-btn" id="stopSessionBtn" style="display:none;background:var(--danger);border-color:var(--danger);color:#fff;" onclick="stopSession()">■ Stop</button>
+              </div>
+              <div id="sessionTimer" style="display:none;text-align:center;margin-top:14px;">
+                <div style="font-family:'DM Mono',monospace;font-size:28px;font-weight:500;" id="timerDisplay">05:00</div>
+                <div style="font-size:11px;color:var(--text2);">Session en cours</div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <!-- BLINK METER (OSDI ring hidden) -->
+            <div class="card" id="ringCard">
+              <div class="card-title">Clignement Oculaire</div>
+              <div class="ring-wrap" style="display:none;">
+                <div class="ring-container">
+                  <svg class="ring-svg" width="160" height="160" viewBox="0 0 160 160">
+                    <circle class="ring-bg" cx="80" cy="80" r="68"/>
+                    <circle class="ring-fill" id="ringFill" cx="80" cy="80" r="68" stroke-dasharray="427" stroke-dashoffset="427" stroke="var(--danger)"/>
+                  </svg>
+                  <div class="ring-center">
+                    <div class="ring-val" id="ringVal">--</div>
+                    <div class="ring-label">Score</div>
+                    <div class="ring-status" id="ringStatus">En attente…</div>
+                  </div>
+                </div>
+              </div>
+              <div class="blink-meter">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <div>
+                    <div style="font-size:10px;color:var(--text3);text-transform:uppercase;font-weight:600;letter-spacing:0.6px;">Clignement</div>
+                    <div style="font-family:'DM Mono',monospace;font-size:20px;margin-top:2px;"><span id="blinkRate">--</span> <span style="font-size:11px;color:var(--text2);">clign/min</span></div>
+                  </div>
+                  <div style="font-size:10px;color:var(--text2);">Normal: 12–20</div>
+                </div>
+                <div class="blink-bar-wrap">
+                  <div class="blink-bar" id="blinkBar" style="width:0%;background:var(--ok);"></div>
+                </div>
+                <div class="blink-nums"><span>0</span><span>10</span><span>20</span><span>30+</span></div>
+              </div>
+            </div>
+            <!-- JSON FLUX -->
+            <div class="card">
+              <div class="card-title">Flux JSON — FastAPI</div>
+              <div class="live-badge" style="margin-bottom:10px;width:fit-content;"><div class="live-dot"></div><span>FastAPI · Port 8000</span></div>
+              <div class="json-box" id="patientJsonBox">{
+  "status": "En attente de données FastAPI...",
+  "timestamp": "--"
+}</div>
+              <div id="backendStatus" style="margin-top:8px;font-size:11px;color:var(--text3);text-align:center;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALERTS TAB -->
+      <div id="ptab-alerts" class="tab-panel anim-in">
+        <div class="page-header">
+          <div class="page-title">Alertes & Conseils</div>
+          <div class="page-sub">Notifications et recommandations personnalisées</div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="card">
+              <div class="card-title">Messages du Médecin</div>
+              <div id="doctorMessages"><div class="empty-state"><div class="empty-icon">💬</div><div class="empty-title">Aucun message</div><div class="empty-sub">Votre médecin n'a pas encore envoyé de message</div></div></div>
+            </div>
+            <div class="card">
+              <div class="card-title">Alertes Capteurs</div>
+              <div id="patientAlertsList"><div class="empty-state"><div class="empty-icon">✅</div><div class="empty-title">Aucune alerte active</div><div class="empty-sub">Tout est normal</div></div></div>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <div class="card-title">Recommandations Cliniques</div>
+              <div class="rec-card">
+                <div class="rec-tag">AAO — American Academy of Ophthalmology</div>
+                <div class="rec-title">Règle 20-20-20 pour la fatigue oculaire</div>
+                <div class="rec-desc">Toutes les 20 minutes d'écran, regardez un objet à 6m pendant 20 secondes. Cette méthode réduit significativement la fatigue et le syndrome de l'œil sec.</div>
+                <div class="rec-source">🔗 Source: aao.org</div>
+              </div>
+              <div class="rec-card">
+                <div class="rec-tag">TFOS DEWS II — International Report</div>
+                <div class="rec-title">Contrôle de l'humidité ambiante</div>
+                <div class="rec-desc">Maintenir une humidité entre 40–60% réduit l'évaporation du film lacrymal. L'utilisation d'un humidificateur est recommandée dans les environnements climatisés.</div>
+                <div class="rec-source">🔗 Source: tfos.co</div>
+              </div>
+              <div class="rec-card">
+                <div class="rec-tag">NIH — National Eye Institute</div>
+                <div class="rec-title">Larmes artificielles & substituts lacrymaux</div>
+                <div class="rec-desc">L'utilisation régulière de larmes artificielles sans conservateur est recommandée pour les cas sévères. Préférez les formulations à base d'acide hyaluronique.</div>
+                <div class="rec-source">🔗 Source: nei.nih.gov</div>
+              </div>
+              <div class="rec-card">
+                <div class="rec-tag">SFO — Société Française d'Ophtalmologie</div>
+                <div class="rec-title">Exposition à la lumière bleue</div>
+                <div class="rec-desc">Limitez l'exposition prolongée à la lumière bleue (LED, écrans). Des filtres anti-lumière bleue sont recommandés pour les utilisateurs intensifs d'écrans.</div>
+                <div class="rec-source">🔗 Source: sfo.asso.fr</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HISTORY TAB -->
+      <div id="ptab-history" class="tab-panel anim-in">
+        <div class="page-header">
+          <div class="page-title">Historique</div>
+          <div class="page-sub">Tendances sur 7 jours</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Score de santé oculaire — 7 derniers jours</div>
+          <canvas id="histCanvas" height="80"></canvas>
+        </div>
+        <div class="grid-3" style="margin-bottom:16px;">
+          <div class="stat-box"><div class="st-val" style="color:var(--accent);" id="avgScore">--</div><div class="st-lbl">Score moyen (OSDI)</div></div>
+          <div class="stat-box"><div class="st-val" style="color:var(--danger);" id="dryDays">--</div><div class="st-lbl">Jours critiques</div></div>
+          <div class="stat-box"><div class="st-val" style="color:var(--ok);" id="normalDays">--</div><div class="st-lbl">Jours normaux</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Dernières mesures</div>
+          <div style="overflow-x:auto;">
+            <table class="hist-table">
+              <thead><tr><th>Date</th><th>Temp. ambiante</th><th>Humidité</th><th>Luminosité</th><th>Temp. oculaire</th><th>OSDI</th></tr></thead>
+              <tbody id="historyRows"></tbody>
+            </table>
+          </div>
+          <div style="text-align:center;padding:20px;color:var(--text3);font-size:12px;" id="noHistory">En attente de données de l'API FastAPI</div>
+        </div>
+      </div>
+
+      <!-- SCAN TAB -->
+      <div id="ptab-scan" class="tab-panel anim-in">
+        <div class="page-header">
+          <div class="page-title">Scan Oculaire</div>
+          <div class="page-sub">Flux ESP32-CAM · CNN œil</div>
+        </div>
+        <div id="cnnStatus" style="display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:10px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--warn);animation:blink-anim 1.4s infinite;" id="cnnDot"></div>
+          <span style="font-size:12px;font-weight:600;color:var(--text2);" id="cnnStatusText">Chargement modèle CNN…</span>
+        </div>
+        <div class="grid-2">
+
+          <!-- ── LEFT: Camera stream card ────────────────────────────────── -->
+          <div style="position:relative;background:#000;border-radius:var(--r);overflow:hidden;min-height:320px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);box-shadow:var(--shadow);">
+            <img
+              id="camStream"
+              src=""
+              alt="ESP32-CAM stream"
+              style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;border-radius:var(--r);"
+            />
+
+            <div style="position:absolute;top:12px;left:12px;z-index:10;">
+              <div class="live-badge" id="camBadge" style="background:rgba(0,0,0,0.60);border-color:rgba(255,255,255,0.18);color:#fff;backdrop-filter:blur(6px);">
+                <div class="live-dot" id="camDot" style="background:var(--danger);animation-play-state:paused;"></div>
+                <span id="camStatus">Connexion…</span>
+              </div>
+            </div>
+
+            <div id="camOverlay" style="display:none;position:absolute;bottom:0;left:0;right:0;z-index:10;padding:12px 16px;background:linear-gradient(transparent, rgba(0,0,0,0.82));justify-content:space-between;align-items:flex-end;">
+              <div>
+                <div style="font-size:9px;color:rgba(255,255,255,0.5);letter-spacing:.8px;text-transform:uppercase;">Clignements</div>
+                <div id="camBlinkCount" style="font-family:'DM Mono',monospace;font-size:30px;color:#fff;font-weight:700;line-height:1.1;">--</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:9px;color:rgba(255,255,255,0.5);letter-spacing:.8px;text-transform:uppercase;">État œil</div>
+                <div id="camEyeState" style="font-size:18px;font-weight:600;color:#fff;">--</div>
+              </div>
+            </div>
+
+            <div id="camOffline" style="position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:40px 24px;text-align:center;">
+              <div class="scan-wrap">
+                <div class="scan-eye">
+                  <svg width="56" height="34" viewBox="0 0 60 36" fill="none">
+                    <ellipse cx="30" cy="18" rx="28" ry="16" stroke="url(#sg)" stroke-width="2"/>
+                    <circle cx="30" cy="18" r="8" fill="url(#sg)" opacity="0.7"/>
+                    <circle cx="30" cy="18" r="4" fill="#000"/>
+                    <defs>
+                      <linearGradient id="sg" x1="0" y1="0" x2="60" y2="36" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#1d6efd"/>
+                        <stop offset="1" stop-color="#00bcd4"/>
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                </div>
+                <div class="scan-line"></div>
+              </div>
+              <div style="font-size:14px;font-weight:600;color:rgba(255,255,255,0.7);">ESP32-CAM hors ligne</div>
+              <div style="font-size:11px;color:rgba(255,255,255,0.35);">Vérifiez l’ESP32, puis cliquez sur Retenter.</div>
+              <button id="camRetryBtn" onclick="window.dedCamRetry && window.dedCamRetry()" style="margin-top:4px;padding:7px 20px;background:var(--accent);color:#fff;border:none;border-radius:var(--r2);font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;font-weight:500;">↺ Retenter</button>
+            </div>
+          </div>
+
+          <!-- ── RIGHT: Blink data + JSON ────────────────────────────────── -->
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="card">
+              <div class="card-title">Données Clignement</div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--bg2);border-radius:var(--r2);">
+                  <span style="font-size:13px;color:var(--text2);">Clignements détectés</span>
+                  <span style="font-family:'DM Mono',monospace;font-size:14px;font-weight:600;" id="scanBlinks">--</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--bg2);border-radius:var(--r2);">
+                  <span style="font-size:13px;color:var(--text2);">Taux de clignement</span>
+                  <span style="font-family:'DM Mono',monospace;font-size:14px;font-weight:600;" id="scanBlinkRate">-- /min</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--bg2);border-radius:var(--r2);">
+                  <span style="font-size:13px;color:var(--text2);">État de l'œil</span>
+                  <span style="font-family:'DM Mono',monospace;font-size:14px;font-weight:600;" id="scanEyeState">--</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Prédiction DED</div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--bg2);border-radius:var(--r2);">
+                  <span style="font-size:13px;color:var(--text2);">Prédiction</span>
+                  <span id="classificationResult" style="font-family:'DM Mono',monospace;font-size:14px;font-weight:600;">--</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--bg2);border-radius:var(--r2);">
+                  <span style="font-size:13px;color:var(--text2);">Score œil</span>
+                  <span id="classificationScore" style="font-family:'DM Mono',monospace;font-size:14px;font-weight:600;">--</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Flux JSON — Vision</div>
+              <div class="live-badge" style="margin-bottom:10px;width:fit-content;">
+                <div class="live-dot"></div>
+                <span>FastAPI · /api/vision</span>
+              </div>
+              <div class="json-box" id="patientJsonBox2">{
+  "eye_state": null,
+  "blink_count": null,
+  "blink_rate": null,
+  "timestamp": "--"
+}</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- PROFILE TAB -->
+      <div id="ptab-profile" class="tab-panel anim-in">
+        <div class="page-header">
+          <div class="page-title">Mon Profil</div>
+          <div class="page-sub">Informations personnelles et paramètres</div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="profile-header-bar">
+              <div class="profile-avatar-lg" id="pProfileAvatar">AT</div>
+              <div>
+                <div class="profile-name-lg" id="pProfileName">—</div>
+                <div class="profile-role-tag">Patient · DED Monitor</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">Informations personnelles</div>
+              <div class="form-group"><label>Nom complet</label><input type="text" id="pEditName" placeholder="Nom complet"/></div>
+              <div class="form-group"><label>Code patient / Email</label><input type="text" id="pEditId" placeholder="Code ou email"/></div>
+              <div class="edit-field-row">
+                <div class="form-group"><label>Âge</label><input type="number" id="pEditAge" placeholder="Âge" min="1" max="120"/></div>
+                <div class="form-group"><label>Sexe</label><select id="pEditGender"><option>—</option><option>Homme</option><option>Femme</option></select></div>
+              </div>
+              <div class="form-group"><label>Téléphone</label><input type="tel" id="pEditPhone" placeholder="+216 XX XXX XXX"/></div>
+              <div class="form-group"><label>Médecin traitant</label><input type="text" id="pEditDoctor" placeholder="Nom du médecin"/></div>
+              <button class="btn-primary" id="pSaveProfileBtn">💾 Enregistrer le profil</button>
+              <button class="btn-outline" id="pProfileLogoutBtn">⟵ Se déconnecter</button>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <div class="card-title">Paramètres</div>
+              <div class="settings-list">
+                <div class="settings-item" id="pThemeToggleSetting" onclick="toggleTheme()">
+                  <div class="si-left"><div class="si-icon" style="background:rgba(77,143,255,0.12);">🌙</div><div><div class="s-main">Mode nuit</div><div class="s-desc">Basculer jour/nuit</div></div></div>
+                  <div style="color:var(--text3);">›</div>
+                </div>
+                <div class="settings-item" id="pNotificationsItem">
+                  <div class="si-left"><div class="si-icon" style="background:rgba(16,185,129,0.12);">🔔</div><div><div class="s-main">Notifications</div><div class="s-desc">Alertes en temps réel</div></div></div>
+                  <div style="color:var(--text3);">›</div>
+                </div>
+                <div class="settings-item" id="pAPIItem">
+                  <div class="si-left"><div class="si-icon" style="background:rgba(245,158,11,0.12);">📡</div><div><div class="s-main">Connexion FastAPI</div><div class="s-desc">FastAPI · Port 8000</div></div></div>
+                  <div style="color:var(--text3);">›</div>
+                </div>
+                <div class="settings-item" id="pESP32Item">
+                  <div class="si-left"><div class="si-icon" style="background:rgba(220,38,38,0.12);">📹</div><div><div class="s-main">ESP32 Stream</div><div class="s-desc">IP caméra · Port 81</div></div></div>
+                  <div style="color:var(--text3);">›</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end main-content patient -->
+  </div><!-- end app-body patient -->
+</div>
+
+<!-- ══════════════════════════════════
+     SCREEN 3 — DOCTOR APP
+══════════════════════════════════ -->
+<div id="doctor-app" class="screen">
+  <div class="topbar">
+    <div class="topbar-logo">DED</div>
+    <div class="topbar-sep"></div>
+    <div class="topbar-section">Plateforme Médicale</div>
+    <div class="topbar-right">
+      <div class="live-badge" id="dLiveBadge"><div class="live-dot"></div><span id="dLiveBadgeText">Connexion…</span></div>
+      <div class="topbar-time" id="dTime">00:00</div>
+      <div class="btn-icon" id="dThemeToggle" onclick="toggleTheme()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+      </div>
+      <div class="avatar" id="doctorAvatar">DR</div>
+    </div>
+  </div>
+  <div class="app-body">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="dSideAvatar">DR</div>
+        <div class="sidebar-name" id="doctorName">—</div>
+        <div class="sidebar-role">Médecin · DED Platform</div>
+      </div>
+      <div class="sidebar-nav">
+        <div class="nav-section-label">Clinique</div>
+        <button class="nav-item active" id="dnav-dashboard" onclick="dShowTab('dashboard', this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          <span>Tableau de bord</span>
+        </button>
+        <button class="nav-item" id="dnav-patients" onclick="dShowTab('patients', this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Patients</span>
+        </button>
+        <button class="nav-item" id="dnav-alerts" onclick="dShowTab('alerts', this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span>Alertes</span>
+          <span class="nav-badge" id="dAlertBadge">0</span>
+        </button>
+        <div class="nav-section-label" style="margin-top:8px;">Données</div>
+        <button class="nav-item" id="dnav-history" onclick="dShowTab('history', this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          <span>Historique</span>
+        </button>
+        <button class="nav-item" id="dnav-reports" onclick="dShowTab('reports', this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span>Rapports</span>
+        </button>
+        <button class="nav-item" id="dnav-profile" onclick="dShowTab('profile', this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Mon Profil</span>
+        </button>
+      </div>
+      <div class="sidebar-bottom">
+        <button class="sidebar-logout" id="dSidebarLogoutBtn" onclick="doLogout()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(150,180,230,0.5)" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Déconnexion</span>
+        </button>
+      </div>
+    </div>
+    <!-- MAIN -->
+    <div class="main-content">
+
+      <!-- DASHBOARD TAB -->
+      <div id="dtab-dashboard" class="tab-panel active anim-in">
+        <div class="page-header">
+          <div class="page-title">Bonjour, <span id="doctorGreeting" style="color:var(--accent);">—</span></div>
+          <div class="page-sub">Vue d'ensemble de la plateforme clinique DED</div>
+        </div>
+        <!-- KPI ROW -->
+        <div class="grid-4" style="margin-bottom:16px;">
+          <div class="kpi-tile"><div class="k-label">Patients</div><div class="k-val" style="color:var(--accent);" id="totalPatients">0</div><div class="k-sub">Enregistrés</div></div>
+          <div class="kpi-tile"><div class="k-label">Critiques</div><div class="k-val" style="color:var(--danger);" id="criticalCount">0</div><div class="k-sub">Sévères</div></div>
+          <div class="kpi-tile"><div class="k-label">Stables</div><div class="k-val" style="color:var(--ok);" id="stableCount">0</div><div class="k-sub">Normaux</div></div>
+          <div class="kpi-tile"><div class="k-label">Alertes</div><div class="k-val" style="color:var(--warn);" id="docAlertKpi">0</div><div class="k-sub">Actives</div></div>
+        </div>
+        <div class="grid-aside">
+          <div>
+            <!-- CHART -->
+            <div class="card">
+              <div class="card-title">Évolution globale — Données reçues</div>
+              <canvas id="docMainChart" height="100"></canvas>
+            </div>
+            <!-- SENSOR SUMMARY -->
+            <div class="card">
+              <div class="card-title">Vue d'ensemble capteurs</div>
+              <div class="sensor-grid">
+                <div class="sensor-tile"><div class="s-label">DHT22</div><div class="s-name">Temp. ambiante</div><div class="s-val" id="doc-sv-temp">--<span class="s-unit"> °C</span></div><div class="s-chip chip-ok" id="doc-sc-temp">—</div></div>
+                <div class="sensor-tile"><div class="s-label">DHT22</div><div class="s-name">Humidité</div><div class="s-val" id="doc-sv-hum">--<span class="s-unit"> %</span></div><div class="s-chip chip-ok" id="doc-sc-hum">—</div></div>
+                <div class="sensor-tile"><div class="s-label">BH1750</div><div class="s-name">Luminosité</div><div class="s-val" id="doc-sv-lux">--<span class="s-unit"> lux</span></div><div class="s-chip chip-ok" id="doc-sc-lux">—</div></div>
+                <div class="sensor-tile"><div class="s-label">MLX90614</div><div class="s-name">Temp. oculaire</div><div class="s-val" id="doc-sv-eye">--<span class="s-unit"> °C</span></div><div class="s-chip chip-ok" id="doc-sc-eye">—</div></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <!-- JSON STREAM -->
+            <div class="card">
+              <div class="card-title">Flux de données — FastAPI</div>
+              <div class="live-badge" style="margin-bottom:10px;width:fit-content;"><div class="live-dot"></div><span>FastAPI · Port 8000</span></div>
+              <div class="json-box" id="doctorJsonBox">{
+  "patient_id": null,
+  "timestamp": "--",
+  "dht22": { "temperature": null, "humidity": null },
+  "bh1750": { "lux": null },
+  "mlx90614": { "obj_temp": null, "amb_temp": null },
+  "schirmer": null,
+  "osdi_score": null
+} </div>
+              <div style="display:flex;gap:8px;margin-top:10px;">
+                <div id="docBackendStatus" style="flex:1;font-size:11px;color:var(--text3);padding:6px 0;"></div>
+                <button class="btn-sm" id="docClearJsonBtn" style="flex:1;">🗑 Effacer</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PATIENTS TAB -->
+      <div id="dtab-patients" class="tab-panel anim-in">
+        <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <div class="page-title">Patients</div>
+            <div class="page-sub" id="patientCountLabel">0 patient(s) enregistré(s)</div>
+          </div>
+          <button class="btn-sm" id="docAddPatientBtn">+ Ajouter un patient</button>
+        </div>
+        <div class="card" id="patientListCard">
+          <div class="empty-state"><div class="empty-icon">👁</div><div class="empty-title">Aucun patient enregistré</div><div class="empty-sub">Utilisez le bouton <b>+ Ajouter</b> pour commencer.</div></div>
+        </div>
+      </div>
+
+      <!-- ALERTS TAB -->
+      <div id="dtab-alerts" class="tab-panel anim-in">
+        <div class="page-header">
+          <div class="page-title">Alertes Cliniques</div>
+          <div class="page-sub">Alertes personnalisées par patient</div>
+        </div>
+        <div class="grid-2">
+          <div class="card" id="docAlertsList">
+            <div class="empty-state"><div class="empty-icon">✅</div><div class="empty-title">Aucune alerte active</div><div class="empty-sub">Tous les patients sont stables</div></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Envoyer un message au patient</div>
+            <div class="form-group"><label>Patient destinataire</label><select id="msgPatientSelect"><option value="">— Sélectionner un patient —</option></select></div>
+            <div class="form-group"><label>Message</label><textarea id="docMessage" placeholder="Écrivez votre message médical ici…" rows="4"></textarea></div>
+            <button class="btn-primary" id="docSendMsgBtn">📨 Envoyer le message</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- HISTORY TAB -->
+      <div id="dtab-history" class="tab-panel anim-in">
+        <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <div class="page-title">Historique</div>
+            <div class="page-sub">Données reçues de FastAPI</div>
+          </div>
+          <button class="btn-sm" id="docExportCsvBtn">⬇ Exporter CSV</button>
+        </div>
+        <div class="form-group" style="max-width:300px;">
+          <label>Filtrer par patient</label>
+          <select id="histPatientFilter"><option value="all">Tous les patients</option></select>
+        </div>
+        <div class="card">
+          <div style="overflow-x:auto;">
+            <table class="hist-table">
+              <thead><tr><th>Horodatage</th><th>Patient</th><th>Temp. amb.</th><th>Humidité</th><th>Luminosité</th><th>Temp. oculaire</th><th>OSDI</th></tr></thead>
+              <tbody id="docHistoryBody"></tbody>
+            </table>
+          </div>
+          <div style="text-align:center;padding:24px;color:var(--text3);font-size:12px;" id="noDocHistory">En attente de données de l'API FastAPI</div>
+        </div>
+      </div>
+
+      <!-- REPORTS TAB -->
+      <div id="dtab-reports" class="tab-panel anim-in">
+        <div class="page-header">
+          <div class="page-title">Rapports Cliniques</div>
+          <div class="page-sub">Génération de rapports et exports</div>
+        </div>
+        <div class="form-group" style="max-width:320px;margin-bottom:20px;"><label>Sélectionner le patient</label><select id="reportPatientSelect"><option value="">— Tous les patients —</option></select></div>
+        <div class="grid-4">
+          <div class="report-card"><div class="report-icon">📋</div><h4>Rapport hebdomadaire</h4><p>Synthèse des mesures de la semaine</p><button class="btn-sm" id="weeklyReportBtn" style="margin-top:auto;width:100%;">Générer PDF</button></div>
+          <div class="report-card"><div class="report-icon">📊</div><h4>Rapport mensuel</h4><p>Analyse des tendances mensuelles</p><button class="btn-sm" id="monthlyReportBtn" style="margin-top:auto;width:100%;">Générer PDF</button></div>
+          <div class="report-card"><div class="report-icon">🔬</div><h4>Dossier clinique</h4><p>Dossier patient complet</p><button class="btn-sm" id="clinicalReportBtn" style="margin-top:auto;width:100%;">Générer PDF</button></div>
+          <div class="report-card"><div class="report-icon">📤</div><h4>Export données</h4><p>Toutes les mesures en CSV</p><button class="btn-sm" id="exportDataBtn" style="margin-top:auto;width:100%;">Exporter CSV</button></div>
+        </div>
+      </div>
+
+      <!-- PROFILE TAB -->
+      <div id="dtab-profile" class="tab-panel anim-in">
+        <div class="page-header">
+          <div class="page-title">Mon Profil</div>
+          <div class="page-sub">Informations professionnelles et paramètres</div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="profile-header-bar">
+              <div class="profile-avatar-lg" id="dProfileAvatar">DR</div>
+              <div>
+                <div class="profile-name-lg" id="dProfileName">—</div>
+                <div class="profile-role-tag">Médecin · DED Platform</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">Informations professionnelles</div>
+              <div class="form-group"><label>Nom complet</label><input type="text" id="dEditName" placeholder="Dr. Nom Prénom"/></div>
+              <div class="form-group"><label>Email professionnel</label><input type="email" id="dEditEmail" placeholder="docteur@email.com"/></div>
+              <div class="edit-field-row">
+                <div class="form-group"><label>Âge</label><input type="number" id="dEditAge" placeholder="Âge"/></div>
+                <div class="form-group"><label>Sexe</label><select id="dEditGender"><option>—</option><option>Homme</option><option>Femme</option></select></div>
+              </div>
+              <div class="form-group"><label>Spécialité</label><input type="text" id="dEditSpecialty" placeholder="Ex: Ophtalmologue"/></div>
+              <div class="form-group"><label>Établissement</label><input type="text" id="dEditHospital" placeholder="Hôpital / Clinique"/></div>
+              <button class="btn-primary" id="docSaveProfileBtn">💾 Enregistrer le profil</button>
+              <button class="btn-outline" id="docProfileLogoutBtn">⟵ Se déconnecter</button>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <div class="card-title">Paramètres</div>
+              <div class="settings-list">
+                <div class="settings-item" id="docThemeSetting" onclick="toggleTheme()">
+                  <div class="si-left"><div class="si-icon" style="background:rgba(77,143,255,0.12);">🌙</div><div><div class="s-main">Mode nuit</div><div class="s-desc">Basculer jour/nuit</div></div></div>
+                  <div style="color:var(--text3);">›</div>
+                </div>
+                <div class="settings-item" id="docLogsSetting">
+                  <div class="si-left"><div class="si-icon" style="background:rgba(16,185,129,0.12);">📋</div><div><div class="s-main">Journal de connexions</div><div class="s-desc">Voir les connexions enregistrées</div></div></div>
+                  <div style="color:var(--text3);">›</div>
+                </div>
+                <div class="settings-item" id="docAPIStatusSetting">
+                  <div class="si-left"><div class="si-icon" style="background:rgba(245,158,11,0.12);">📡</div><div><div class="s-main">API FastAPI</div><div class="s-desc">FastAPI · Port 8000</div></div></div>
+                  <div style="color:var(--text3);">›</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end main-content doctor -->
+  </div><!-- end app-body doctor -->
+</div>
+
+<!-- ══ MODAL — PATIENT DETAIL ══ -->
+<div class="modal-overlay" id="patientDetailModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="detailPatientName">Détail Patient</div>
+      <button class="modal-close" id="closePatientDetailModal">✕</button>
+    </div>
+    <div id="patientDetailBody"></div>
+  </div>
+</div>
+
+<!-- ══ MODAL — ADD PATIENT ══ -->
+<div class="modal-overlay" id="addPatientModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Ajouter un patient</div>
+      <button class="modal-close" id="closeAddPatientModal">✕</button>
+    </div>
+    <div class="form-group"><label>Nom complet *</label><input type="text" id="apName" placeholder="Ex: Ahmed Trabelsi"/></div>
+    <div class="form-group"><label>Code patient *</label><input type="text" id="apCode" placeholder="Ex: P001"/></div>
+    <div class="edit-field-row">
+      <div class="form-group"><label>Âge</label><input type="number" id="apAge" placeholder="Âge" min="1"/></div>
+      <div class="form-group"><label>Sexe</label><select id="apGender"><option>—</option><option>Homme</option><option>Femme</option></select></div>
+    </div>
+    <div class="form-group"><label>Email (optionnel)</label><input type="email" id="apEmail" placeholder="email@gmail.com"/></div>
+    <div class="form-group"><label>Sévérité diagnostiquée</label><select id="apSeverity"><option>Légère</option><option>Modérée</option><option selected>Sévère</option></select></div>
+    <div class="form-group"><label>Notes cliniques</label><textarea id="apNotes" placeholder="Observations initiales…" rows="3"></textarea></div>
+    <button class="btn-primary" id="addPatientSubmitBtn" onclick="addPatient()">✓ Enregistrer le patient</button>
+  </div>
+</div>
+
+
+<script src="app.js"></script>
+<!-- eye_tracker_engine.js and esp32_eye_tracker.js removed — files do not exist on disk.
+     Eye-state + blink data is supplied server-side by vision_processor.py via /api/vision. -->
+<script>
+(() => {
+
+  // ================= CONFIG =================
+  // STREAM_URL — utilise le proxy backend au lieu du flux ESP32 direct.
+  //
+  // CORRECTION : connecter DEUX clients MJPEG simultanément à l'ESP32-CAM
+  // (le navigateur ET le backend Python) saturait le serveur de la caméra
+  // et provoquait des déconnexions répétées.
+  // Le backend est maintenant le SEUL consommateur du flux ESP32 ;
+  // le navigateur reçoit les frames via le proxy /api/video_feed.
+  const BACKEND_HOST = "192.168.100.4";
+  const BACKEND_PORT = "8000";
+  const BACKEND_URL  = `http://${BACKEND_HOST}:${BACKEND_PORT}`;
+  const STREAM_URL   = `${BACKEND_URL}/api/video_feed`;
+
+  const _apiBase = BACKEND_URL;   // alias conservé pour compatibilité
+
+  // ================= ELEMENTS =================
+  const img = document.getElementById("camStream");
+  const offline = document.getElementById("camOffline");
+  const overlay = document.getElementById("camOverlay");
+
+  const camStatus = document.getElementById("camStatus");
+  const camDot = document.getElementById("camDot");
+
+  const cnnText = document.getElementById("cnnStatusText");
+  const cnnDot = document.getElementById("cnnDot");
+
+  const blinkCount = document.getElementById("scanBlinks");
+  const blinkRate = document.getElementById("scanBlinkRate");
+  const eyeState = document.getElementById("scanEyeState");
+
+  const camBlinkCount = document.getElementById("camBlinkCount");
+  const camEyeState = document.getElementById("camEyeState");
+
+  const predResult = document.getElementById("classificationResult");
+  const predScore = document.getElementById("classificationScore");
+
+  const jsonBox = document.getElementById("patientJsonBox2");
+
+  // ================= CAMERA =================
+  let _camRetryTimer = null;
+
+  function connectCamera() {
+    clearTimeout(_camRetryTimer);
+
+    // Add cache-buster so browser always tries a fresh connection
+    img.src = STREAM_URL + "?t=" + Date.now();
+    camStatus.textContent   = "Connexion caméra…";
+    camDot.style.background = "#ff9800";
+
+    img.onload = () => {
+      img.style.display      = "block";
+      offline.style.display  = "none";
+      overlay.style.display  = "flex";
+      camStatus.textContent  = "LIVE";
+      camDot.style.background            = "#00ff88";
+      camDot.style.animationPlayState    = "running";
+      clearTimeout(_camRetryTimer);       // stop any pending retry
+    };
+
+    img.onerror = () => {
+      img.style.display      = "none";
+      offline.style.display  = "flex";
+      overlay.style.display  = "none";
+      camStatus.textContent  = "Hors ligne";
+      camDot.style.background = "#ff3b30";
+      // Auto-retry every 8 s — keeps trying without freezing the page
+      _camRetryTimer = setTimeout(connectCamera, 8000);
+    };
+  }
+
+  // Manual retry button
+  window.dedCamRetry = () => { clearTimeout(_camRetryTimer); connectCamera(); };
+
+  // ================= API POLLING =================
+  async function fetchVision() {
+    // Abort after 3 s so a refused/slow connection doesn't pile up requests
+    const controller = new AbortController();
+    const tid = setTimeout(() => controller.abort(), 3000);
+
+    try {
+      // Use /api/state instead of /api/vision (consolidated endpoint)
+      const stateUrl = _apiBase + "/api/state";
+      const res = await fetch(stateUrl, { signal: controller.signal });
+      clearTimeout(tid);
+
+      if (!res.ok) throw new Error("API " + res.status);
+
+      const data = await res.json();
+      const visionData = data.vision || {};
+      const predData = data.prediction || {};
+
+      cnnText.textContent     = "CNN actif";
+      cnnDot.style.background = "#00ff88";
+
+      if (blinkCount)    blinkCount.textContent    = visionData.blink_count ?? "--";
+      if (blinkRate)     blinkRate.textContent      = (visionData.blink_rate_per_minute != null ? visionData.blink_rate_per_minute : "--") + " /min";
+      if (eyeState)      eyeState.textContent       = visionData.eye_state ?? "--";
+      if (camBlinkCount) camBlinkCount.textContent  = visionData.blink_count ?? "--";
+      if (camEyeState)   camEyeState.textContent    = visionData.eye_state ?? "--";
+
+      if (predResult) {
+        predResult.textContent = predData.label ?? "--";
+        const p = (predData.label || "").toLowerCase();
+        predResult.style.color = p.includes("severe")   ? "#ff3b30"
+                               : p.includes("dry") || p.includes("moderate") ? "#ff9800"
+                               : "#00c853";
+      }
+      if (predScore) predScore.textContent = predData.confidence != null
+        ? (predData.confidence * 100).toFixed(1) + "%" : "--";
+
+      if (jsonBox) jsonBox.textContent = JSON.stringify(visionData, null, 2);
+
+    } catch (err) {
+      clearTimeout(tid);
+      // Only log non-abort errors so the console stays clean
+      if (err.name !== "AbortError") {
+        cnnText.textContent     = "API déconnectée";
+        cnnDot.style.background = "#ff3b30";
+      }
+    }
+  }
+
+  // ================= START =================
+  connectCamera();
+  fetchVision();
+  setInterval(fetchVision, 2000);
+
+})();
+
+  // Connect to the broker via WebSockets port
+  const client = mqtt.connect('ws://192.168.100.4:9001');
+
+  client.on('connect', () => {
+    console.log("Connected to MQTT via WebSockets");
+    client.subscribe('ded/sensors');
+  });
+
+  client.on('message', (topic, payload) => {
+    const data = JSON.parse(payload.toString());
+    
+    // Update your HTML elements by their IDs
+    if(document.getElementById('temp-val')) 
+        document.getElementById('temp-val').innerText = data.temperature + " °C";
+    if(document.getElementById('hum-val')) 
+        document.getElementById('hum-val').innerText = data.humidity + " %";
+    if(document.getElementById('lux-val')) 
+        document.getElementById('lux-val').innerText = data.lux + " lx";
+    if(document.getElementById('eye-val')) 
+        document.getElementById('eye-val').innerText = data.eye_temp + " °C";
+  });
+
+</script>
+</body>
+</html>
